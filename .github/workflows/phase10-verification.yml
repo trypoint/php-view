@@ -164,13 +164,14 @@ jobs:
           echo "unique output hash maps: $hash_count"
           test "$hash_count" -eq 1
           for config in off on; do
+            table=$(jq -r 'to_entries[] | "| \(.key) | \(.value.median_us) | \(.value.p95_us) | \(.value.ops_s) | \(.value.peak_bytes) | \(.value.output_sha256) |"' "$out/$config-2.json")
             {
               echo "### PHP ${{ matrix.php }} opcache=$config"
               echo '| scenario | median_us | p95_us | ops_s | peak_bytes | output_sha256 |'
               echo '| --- | ---: | ---: | ---: | ---: | --- |'
-              jq -r 'to_entries[] | "| \(.key) | \(.value.median_us) | \(.value.p95_us) | \(.value.ops_s) | \(.value.peak_bytes) | \(.value.output_sha256) |"' "$out/$config-2.json"
+              printf '%s\n' "$table"
               echo
-            } >> "$GITHUB_STEP_SUMMARY"
+            } | tee -a "$GITHUB_STEP_SUMMARY"
           done
 
   php-fpm:
