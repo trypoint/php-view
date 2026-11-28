@@ -159,7 +159,7 @@ jobs:
             php -d opcache.enable_cli=0 "$scenario" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE" > "$out/off-$round.json"
             php -d opcache.enable_cli=1 -d opcache.validate_timestamps=1 -d opcache.revalidate_freq=2 -d opcache.jit=disable "$scenario" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE" > "$out/on-$round.json"
           done
-          for f in "$out"/*.json; do jq -S 'map_values(.output_sha256)' "$f"; done | sort -u | tee "$RUNNER_TEMP/hashsets.txt"
+          for f in "$out"/*.json; do jq -S -c 'map_values(.output_sha256)' "$f"; done | sort -u | tee "$RUNNER_TEMP/hashsets.txt"
           hash_count=$(wc -l < "$RUNNER_TEMP/hashsets.txt")
           echo "unique output hash maps: $hash_count"
           test "$hash_count" -eq 1
@@ -242,7 +242,8 @@ jobs:
             sleep 1
           done
           docker exec php php -r 'echo "FPM PHP ", PHP_VERSION, PHP_EOL;'
-          docker exec php php -m | grep -qi mbstring
+          docker exec php php -m > modules.txt
+          grep -qi mbstring modules.txt
           test "$(cat status.txt)" = '200'
           cat body.html
           grep -q '<h1>FPM consumer</h1>' body.html
