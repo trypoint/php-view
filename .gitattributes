@@ -1,0 +1,34 @@
+* text=auto
+
+*.php text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.lock text eol=lf
+*.neon text eol=lf
+*.xml text eol=lf
+*.dist text eol=lf
+
+# Local-only material: excluded from git archive exports, not from the checkout.
+/.claude/** export-ignore
+/.codex/** export-ignore
+/.freebuff/** export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.github/** export-ignore
+/.php-cs-fixer.cache export-ignore
+/.php-cs-fixer.dist.php export-ignore
+/.phpstan.cache/** export-ignore
+/.phpunit.cache/** export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/composer-install.log export-ignore
+/composer.lock export-ignore
+/docs/audit/** export-ignore
+/docs/development/** export-ignore
+/graphify-out/** export-ignore
+/phpstan.neon export-ignore
+/phpunit.xml export-ignore
+/tests/** export-ignore
+/vendor/** export-ignore

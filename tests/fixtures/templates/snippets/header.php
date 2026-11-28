@@ -1,0 +1,1 @@
+<header><?= $title->upper()->esc() ?></header>

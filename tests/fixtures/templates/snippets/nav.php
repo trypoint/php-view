@@ -1,0 +1,1 @@
+<nav data-label="<?= $label->attr() ?>"><?= $this->snippet('header') ?></nav>

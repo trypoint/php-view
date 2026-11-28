@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to Point PHP-View are documented here.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0-alpha.1] - 2026-11-27
+
+### Added
+
+- `Point\View\View` rendering native PHP templates to strings, PSR-7 response bodies and PSR-17 responses.
+- Automatic wrapping of template data in immutable `Point\View\ViewValue` objects.
+- Fluent value transformations: `excerpt()`, `upper()`, `lower()`, `trim()`, `or()`, `withContext()`.
+- Context-aware escaping for HTML, attributes, JavaScript, CSS and URLs, plus explicit `raw()` output.
+- Escaped-by-default string conversion for `ViewValue`.
+- Layouts with `$this->layout()`, optional default layouts and reserved `content` variable.
+- Snippets with data overrides and nested snippet rendering.
+- Per-render sections with `$this->start()`/`$this->end()` and `$this->section()` defaults.
+- Template namespaces (`admin::dashboard`) and multiple search roots.
+- Hardened `Point\View\TemplateResolver`: name whitelisting, traversal rejection, realpath containment and symlink escape protection.
+- Output buffering isolation through `Point\View\Buffer\RenderBuffer`.
+- Structured exceptions: `ViewException`, `TemplateNotFoundException`, `InvalidTemplateNameException`, `RenderException`, `UnsupportedValueException`.
+- Optional Point Framework integration through `Point\View\Integration\ViewMiddleware` (PSR-15).
+- PHPUnit 13 test suite covering rendering, escaping, security, PSR interoperability and the middleware.
+- PHPStan level 8 and PHP-CS-Fixer configuration, GitHub Actions CI for PHP 8.4 and 8.5.
+- Standalone and Point Framework examples.
+- Documentation for architecture, security, PSR interoperability and Point integration.

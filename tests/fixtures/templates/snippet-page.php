@@ -1,0 +1,1 @@
+<?php $this->layout('default'); ?><?= $this->snippet('header') ?><?= $this->snippet('nav', ['label' => 'Primary']) ?>

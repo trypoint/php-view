@@ -1,0 +1,1 @@
+<a href="<?= $link->attr() ?>" data-name="<?= $name->attr() ?>"><?= $name->esc() ?></a><script>const payload = <?= $payload->js() ?>;</script>

@@ -1,0 +1,1 @@
+<div class="wrap"><?= $this->section('sidebar', '<aside>empty</aside>') ?><article><?= $content->raw() ?></article></div>

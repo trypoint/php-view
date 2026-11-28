@@ -1,0 +1,1 @@
+<?php $this->layout('default'); ?><p><?= $body->esc() ?></p>

@@ -1,0 +1,1 @@
+<a href="<?= $this->url('user', ['id' => 7]) ?>">user</a>

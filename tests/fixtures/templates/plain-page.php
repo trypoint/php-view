@@ -1,0 +1,1 @@
+<?php $this->layout('two-column'); ?><main><?= $body->esc() ?></main>

@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: PHP ${{ matrix.php }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        php: ['8.4', '8.5']
+
+    steps:
+      - name: Checkout
+        uses: 3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup PHP
+        uses: eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, dom, xml, xmlwriter, tokenizer
+          coverage: none
+          tools: composer:v2
+
+      - name: Verify selected PHP and Composer runtime
+        shell: bash
+        run: |
+          php -r '$v = PHP_VERSION; if (version_compare($v, "8.4.27", "<")) { fwrite(STDERR, "PHP $v is below the required 8.4.27\n"); exit(1); } echo "PHP $v satisfies >=8.4.27\n";'
+          echo "PHP_BINARY=$(php -r 'echo PHP_BINARY;')"
+          composer --version
+
+      - name: Validate composer.json
+        shell: bash
+        run: composer validate --strict
+
+      - name: Install locked dependencies
+        shell: bash
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Verify platform requirements
+        shell: bash
+        run: composer check-platform-reqs
+
+      - name: Audit dependencies
+        shell: bash
+        run: composer audit
+
+      - name: Code style
+        shell: bash
+        run: composer cs:check
+
+      - name: Static analysis
+        shell: bash
+        run: composer stan
+
+      - name: PHPUnit
+        shell: bash
+        run: composer test -- --display-skipped --log-junit=phpunit-junit.xml
+
+      - name: Upload PHPUnit report
+        if: always()
+        uses: cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phpunit-${{ matrix.os }}-${{ matrix.php }}
+          path: phpunit-junit.xml
+          if-no-files-found: ignore

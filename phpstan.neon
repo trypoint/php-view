@@ -1,0 +1,10 @@
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests
+    tmpDir: .phpstan.cache
+    excludePaths:
+        - tests/fixtures/*
+        - tests/Fixtures/*
+    reportUnmatchedIgnoredErrors: true
