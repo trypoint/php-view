@@ -159,8 +159,10 @@ jobs:
             php -d opcache.enable_cli=0 "$scenario" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE" > "$out/off-$round.json"
             php -d opcache.enable_cli=1 -d opcache.validate_timestamps=1 -d opcache.revalidate_freq=2 -d opcache.jit=disable "$scenario" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE" > "$out/on-$round.json"
           done
-          mapfile -t hashsets < <(for f in "$out"/*.json; do jq -S 'map_values(.output_sha256)' "$f"; done | sort -u)
-          test "${#hashsets[@]}" -eq 1
+          for f in "$out"/*.json; do jq -S 'map_values(.output_sha256)' "$f"; done | sort -u | tee "$RUNNER_TEMP/hashsets.txt"
+          hash_count=$(wc -l < "$RUNNER_TEMP/hashsets.txt")
+          echo "unique output hash maps: $hash_count"
+          test "$hash_count" -eq 1
           for config in off on; do
             {
               echo "### PHP ${{ matrix.php }} opcache=$config"
