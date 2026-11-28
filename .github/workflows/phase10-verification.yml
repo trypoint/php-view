@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       fixtures_b64:
-        description: Base64 ZIP containing scenarios.php and runtime-after.sha256
+        description: Base64 ZIP containing scenarios.php, chain.php and runtime-after.sha256
         required: true
         type: string
 
@@ -92,7 +92,8 @@ jobs:
           }
           JSON
           composer update --no-interaction --no-progress
-          composer show trypoint/php-view trypoint/point | tee versions.txt
+          composer show trypoint/php-view | tee view-version.txt
+          composer show trypoint/point | tee point-version.txt
           printf '<h1><?= $title->esc() ?></h1>\n' > templates/home.php
           cat > public/index.php <<'PHP'
           <?php
