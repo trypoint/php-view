@@ -4,11 +4,15 @@ All notable changes to Point PHP-View are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.0-alpha.2] - 2026-11-28
 
 - Consolidated public usage and security guidance into the README.
 - Moved runnable demos to the independent consumer and kept the rendering fixtures in the test suite.
 - Simplified resolver configuration copies and namespace splitting.
+
+### Known limitations
+
+- Windows minimal renders still incur per-lookup filesystem freshness and containment costs. The alpha.1 to alpha.2 benchmark did not show a consistent latency improvement.
 
 ## [0.1.0-alpha.1] - 2026-11-28
 

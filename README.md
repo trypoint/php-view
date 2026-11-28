@@ -18,7 +18,7 @@ The library depends only on `psr/http-message` and `psr/http-factory`.
 Install the published alpha from Packagist:
 
 ```bash
-composer require trypoint/php-view:0.1.0-alpha.1
+composer require trypoint/php-view:0.1.0-alpha.2
 ```
 
 ## Quick start
