@@ -69,7 +69,7 @@ final readonly class ViewValue implements Stringable
     }
 
     /**
-     * Escape the value for HTML output.
+     * Escape the value for the given context or the wrapper's context.
      */
     public function esc(?EscapeContext $context = null): string
     {
@@ -83,7 +83,7 @@ final readonly class ViewValue implements Stringable
     }
 
     /**
-     * Escape the value for an HTML attribute.
+     * Escape the value for a quoted HTML attribute.
      */
     public function attr(): string
     {
@@ -244,7 +244,7 @@ final readonly class ViewValue implements Stringable
     }
 
     /**
-     * String conversion is escaped HTML, so accidentally printing a value is safe.
+     * Escape the value using the wrapper's context, which defaults to HTML.
      */
     public function __toString(): string
     {

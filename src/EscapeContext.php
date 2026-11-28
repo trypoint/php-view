@@ -16,7 +16,7 @@ enum EscapeContext: string
     /** HTML text content, e.g. between <p> and </p>. */
     case Html = 'html';
 
-    /** Quoted or unquoted HTML attribute values. */
+    /** Quoted HTML attribute values. */
     case Attribute = 'attr';
 
     /** Inline JavaScript literals; the value is emitted as JSON. */

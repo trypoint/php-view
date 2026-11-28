@@ -32,10 +32,9 @@ final class Escaper
     }
 
     /**
-     * Escape a value for an HTML attribute value.
+     * Escape a value for a quoted HTML attribute.
      *
-     * Adds backtick encoding on top of {@see self::html()} because legacy
-     * unquoted attribute parsers also treat the backtick as a delimiter.
+     * Also encodes backticks for compatibility with existing output.
      */
     public static function attribute(string $value): string
     {

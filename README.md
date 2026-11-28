@@ -165,7 +165,7 @@ Deploy templates from directories you control. They run as PHP with application 
 | JSON payload | `json()` |
 | Trusted, already-rendered markup | `raw()` |
 
-Use `esc()` with an explicit `EscapeContext` to select an output context. Restrict CSS values and complete URLs to what your application allows. `js()` hex-escapes HTML-sensitive characters in its JSON literal. `raw()` emits the underlying string without sanitizing it.
+Quote HTML attributes that contain dynamic values, for example `title="<?= $title->attr() ?>"`. Use `esc()` with an explicit `EscapeContext` to select an output context. Restrict CSS values and complete URLs to what your application allows. `js()` hex-escapes HTML-sensitive characters in its JSON literal. `raw()` emits the underlying string without sanitizing it.
 
 Relative template names are limited to 255 bytes and use letters, digits, underscore, dash, dot and slash. Absolute paths, stream wrappers, empty segments and traversal segments are rejected. Each lookup checks freshness, readability and canonical containment, including symlinks. Control write access to roots because a filesystem change between lookup and inclusion can affect the result.
 
