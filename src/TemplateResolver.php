@@ -96,7 +96,7 @@ final class TemplateResolver
     public function withPath(string $path): self
     {
         $clone = clone $this;
-        $clone->paths = [...$this->paths, self::normaliseRoot($path)];
+        $clone->paths[] = self::normaliseRoot($path);
 
         return $clone;
     }
@@ -106,7 +106,6 @@ final class TemplateResolver
         self::assertValidNamespace($namespace);
 
         $clone = clone $this;
-        $clone->namespaces = $this->namespaces;
         $clone->namespaces[$namespace][] = self::normaliseRoot($path);
 
         return $clone;
@@ -231,7 +230,7 @@ final class TemplateResolver
         }
 
         $parts = explode('::', $template, 2);
-        if (count($parts) !== 2 || $parts[0] === '' || $parts[1] === '') {
+        if ($parts[0] === '' || $parts[1] === '') {
             throw new InvalidTemplateNameException($template, 'the namespace separator must join a namespace and a template name');
         }
 

@@ -72,6 +72,7 @@
             "/CLAUDE.md",
             "/docs/audit",
             "/docs/development",
+            "/examples",
             "/fixtures",
             "/graphify-out",
             "/phpstan.neon",

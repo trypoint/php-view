@@ -10,10 +10,10 @@ use Point\View\View;
 
 final class ExamplesTest extends TestCase
 {
-    public function testTheShippedExamplePageRendersEndToEnd(): void
+    public function testTheExamplePageRendersEndToEnd(): void
     {
         $view = new View(
-            new TemplateResolver([dirname(__DIR__) . '/examples/templates']),
+            new TemplateResolver([__DIR__ . '/fixtures/examples']),
             'default',
             urlGenerator: static fn (string $name, array $params, bool $absolute): string => '/' . $name . ($params === [] ? '' : '?' . http_build_query($params)),
         );

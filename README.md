@@ -15,16 +15,10 @@ The library depends only on `psr/http-message` and `psr/http-factory`.
 
 ## Installation
 
-Install the initial alpha from Packagist once published:
+Install the published alpha from Packagist:
 
 ```bash
 composer require trypoint/php-view:0.1.0-alpha.1
-```
-
-For development from a source checkout:
-
-```bash
-composer install
 ```
 
 ## Quick start
@@ -53,6 +47,8 @@ return $view->render($response, 'home', [
 Template names omit `.php`. Use `pages/about` for subpaths and `admin::dashboard` for configured namespaces.
 
 ## Usage with Point Framework
+
+Install Point with `composer require trypoint/point` when using this integration.
 
 ```php
 use Point\Factory\AppFactory;
@@ -91,49 +87,105 @@ $response = $view->renderResponse(new ResponseFactory(), 'home', [
 
 Use `render()` for an existing PSR-7 response and `renderToString()` when you need a string.
 
+## Rendering
+
+`ViewInterface` exposes `render()` and `renderToString()`. The concrete `View` also creates PSR-17 responses with `renderResponse()`. Use `share()` for defaults, `shared()` to read them, and `hasTemplate()` or `resolver()` to inspect template availability. Per-render data overrides shared values. Keep request-specific data out of shared defaults on long-lived views.
+
+`render()` requires a writable body. Non-empty output also requires a seekable body and is appended at EOF, regardless of the current cursor. The returned response drops stale `Content-Length` and retains the status, other headers and shared body stream. An empty render leaves the cursor and headers intact. Set your own `Content-Type`. A failed write may leave partial output.
+
 ## Fluent template variables
 
-Every top-level data value is an immutable `ViewValue`. Transformations return new values.
+Each top-level value is wrapped in an immutable `ViewValue`. Transformations return new wrappers, and referenced objects can still be mutable. Implicit string conversion uses the wrapper's escape context, which defaults to HTML.
 
 ```php
-<?= $title->esc() ?>
-<?= $title->upper()->esc() ?>
-<?= $content->raw() ?>
-<?= $this->get('subtitle', 'Welcome')->esc() ?>
+<h1><?= $title->esc() ?></h1>
+<p><?= $description->trim()->excerpt(150)->esc() ?></p>
+<?= $this->get('subtitle', 'Welcome')->upper()->esc() ?>
 ```
 
-`esc()`, `attr()`, `js()`, `css()`, `url()`, `json()` and `raw()` encode for their output context. Arrays and plain objects are not stringified; use `value()` or `json()`. See [template variables](docs/variables.md).
+- Transform with `upper()`, `lower()`, `trim()`, `excerpt($length, $suffix, $preserveWords)` or `or($fallback)`. The fallback applies to null, an empty string or an empty array.
+- Inspect with `length()`, `isEmpty()`, `isNull()`, `isTruthy()`, `value()` or `context()`. Use `withContext()` to change the escape context of a wrapper. `ViewValue::of()` accepts plain values and returns existing wrappers as supplied.
+- Strings, numbers, booleans, null, backed enums, `Stringable` objects and dates can be stringified. For arrays and plain objects, use `value()`, `json()` or `js()`.
+- Inside templates, `$this` is a `TemplateContext`. Use `get()`, `has()` and `all()` for data, `value()` to wrap a separate value, and `e()` or `escape()` to wrap and escape it.
 
-## Layouts and snippets
+Use PHP identifiers for data keys. The names `this`, `GLOBALS`, `__path` and `__data` are reserved, including case variants.
+
+## Layouts, snippets and sections
+
+In `templates/home.php`:
 
 ```php
 <?php $this->layout('default'); ?>
 <h1><?= $title->esc() ?></h1>
+<?php $this->start('sidebar'); ?>
+<aside><?= $title->esc() ?></aside>
+<?php $this->end(); ?>
+<?= $this->snippet('header') ?>
 ```
 
-`templates/layouts/default.php`:
+In `templates/layouts/default.php`:
 
 ```php
 <!doctype html>
-<html><body><?= $content->raw() ?></body></html>
+<html><body><?= $content->raw() ?><?= $this->section('sidebar') ?></body></html>
 ```
 
-Render reusable fragments with `$this->snippet('header')`. See [templates](docs/templates.md) for sections and namespaces.
+- `layout()` selects a file under `layouts/` and overrides the constructor's `defaultLayout`. An empty name opts out. The layout receives reserved `content` as a `ViewValue`. Layouts and snippets cannot declare a layout.
+- `snippet()` looks under `snippets/`, inherits template data and accepts overrides as its second argument. Snippets share sections and can nest up to 64 calls deep.
+- End sections in the template that started them. `startSection()` and `endSection()` are aliases. The last completed section with the same name wins. `section()` accepts an optional default string. Section output is already rendered markup and belongs to the current render.
+
+## Namespaces and URL generation
+
+Pass a resolver to configure namespaces. Each named or unnamed group searches its roots in order. Layout and snippet prefixes preserve the namespace, so `$this->snippet('admin::nav')` loads `snippets/nav.php` in the `admin` roots.
+
+```php
+use Point\View\TemplateResolver;
+use Point\View\View;
+
+$view = new View(new TemplateResolver(
+    [__DIR__ . '/templates'],
+    ['admin' => __DIR__ . '/admin/templates'],
+));
+$html = $view->renderToString('admin::dashboard', $data);
+```
+
+The `View` constructor also accepts layout and snippet prefixes, a default escape context, and a `urlGenerator` closure. The closure takes a route name, parameter array and absolute flag for `$this->url()`. With Point, delegate to its `UrlGeneratorInterface::urlFor()` using raw route parameters. Build absolute origins from trusted application configuration.
 
 ## Escaping and security
 
-Treat templates as trusted code and data as untrusted. Use `esc()` for HTML text, `attr()` for quoted attributes, `js()` for inline scripts, `css()` for CSS values and `url()` for URL components. `raw()` is only for trusted markup.
+Deploy templates from directories you control. They run as PHP with application privileges. Encode untrusted data for the output location.
 
-Template names are restricted to safe relative paths, and resolved files must remain inside a configured root. See [escaping and security](docs/escaping.md).
+| Output | Method |
+| --- | --- |
+| HTML text | `esc()` |
+| Quoted HTML attribute | `attr()` |
+| Inline JavaScript literal | `js()` |
+| CSS declaration value | `css()` |
+| URL component | `url()` |
+| JSON payload | `json()` |
+| Trusted, already-rendered markup | `raw()` |
 
-## Documentation
+Use `esc()` with an explicit `EscapeContext` to select an output context. Restrict CSS values and complete URLs to what your application allows. `js()` hex-escapes HTML-sensitive characters in its JSON literal. `raw()` emits the underlying string without sanitizing it.
 
-- [Rendering](docs/rendering.md)
-- [Template variables](docs/variables.md)
-- [Templates, layouts, snippets and sections](docs/templates.md)
-- [Escaping and security](docs/escaping.md)
-- [Standalone, PSR and Point integration](docs/integration.md)
-- [Migrating from Slim PHP-View](docs/migration.md)
+Relative template names are limited to 255 bytes and use letters, digits, underscore, dash, dot and slash. Absolute paths, stream wrappers, empty segments and traversal segments are rejected. Each lookup checks freshness, readability and canonical containment, including symlinks. Control write access to roots because a filesystem change between lookup and inclusion can affect the result.
+
+Leave renderer-owned buffers intact. A deliberately closed or non-removable buffer can prevent recovery, and already-emitted output cannot be recalled. Report vulnerabilities privately through [SECURITY.md](SECURITY.md).
+
+## Exceptions
+
+| Exception | Meaning |
+| --- | --- |
+| `InvalidArgumentException` | Invalid configuration or data key. |
+| `InvalidTemplateNameException` | Invalid template name or unknown namespace. |
+| `TemplateNotFoundException` | The template could not be resolved in the configured roots. |
+| `RenderException` | Template execution or stream failure. Exceptions wrapped by the renderer retain the original cause. |
+| `UnsupportedValueException` | The value could not be stringified or encoded. |
+
+Library-specific exceptions extend `ViewException`. Use production error handling to protect internal paths and application details.
+
+## Migrating from Slim PHP-View
+
+Replace `new PhpRenderer($dir)` with `View::fromPaths($dir)`. Omit the extension when calling `render()`, replace `fetch()` with `renderToString()`, and use `share()` for defaults. Layout selection and template values follow the examples above.
 
 ## Testing
 
@@ -141,17 +193,11 @@ From a source checkout:
 
 ```bash
 composer install
-composer cs:check
-composer stan
-composer test
+composer test:all
 ```
 
-See [examples/](examples/): `php examples/standalone.php` and `examples/point`.
-
-## Contributing
-
-Keep changes small and focused. See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidance.
 
 ## License
 
-MIT. See [LICENSE.md](LICENSE.md).
+[MIT](LICENSE.md).
