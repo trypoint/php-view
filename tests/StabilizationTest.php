@@ -204,6 +204,10 @@ final class StabilizationTest extends TestCase
         self::assertIsString($file);
 
         try {
+            $phpFile = $file . '.php';
+            self::assertTrue(rename($file, $phpFile));
+            $file = $phpFile;
+
             $root = dirname($file);
             $name = pathinfo($file, PATHINFO_FILENAME);
             $extension = pathinfo($file, PATHINFO_EXTENSION);
