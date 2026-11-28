@@ -4,7 +4,9 @@ All notable changes to Point PHP-View are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.1.0-alpha.1] - 2026-11-27
+## [0.1.0-alpha.1] - 2026-11-28
+
+Initial public alpha. Requires PHP `>= 8.4.27` with `ext-mbstring`.
 
 ### Added
 
@@ -25,3 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - PHPStan level 8 and PHP-CS-Fixer configuration, GitHub Actions CI for PHP 8.4 and 8.5.
 - Standalone and Point Framework examples.
 - Documentation for architecture, security, PSR interoperability and Point integration.
+
+### Known limitations
+
+- On Windows, minimal renders are slower than the earlier development snapshot because template resolution checks filesystem freshness and containment on every lookup.

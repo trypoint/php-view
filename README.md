@@ -15,19 +15,17 @@ The library depends only on `psr/http-message` and `psr/http-factory`.
 
 ## Installation
 
-For this source snapshot:
+Install the initial alpha from Packagist once published:
+
+```bash
+composer require trypoint/php-view:0.1.0-alpha.1
+```
+
+For development from a source checkout:
 
 ```bash
 composer install
 ```
-
-A future published release can be installed with:
-
-```bash
-composer require trypoint/php-view
-```
-
-This workspace is not a published Composer package.
 
 ## Quick start
 
@@ -75,6 +73,8 @@ $app->get('/', function ($request, $response) {
 `ViewMiddleware` puts the view in the `view` request attribute. Pass another name as the second constructor argument if needed.
 
 ## Standalone usage
+
+Install the PSR-7 / PSR-17 implementation used in this example with `composer require httpsoft/http-message` and load Composer's autoloader as in the quick start.
 
 ```php
 use HttpSoft\Message\ResponseFactory;
@@ -136,6 +136,8 @@ Template names are restricted to safe relative paths, and resolved files must re
 - [Migrating from Slim PHP-View](docs/migration.md)
 
 ## Testing
+
+From a source checkout:
 
 ```bash
 composer install
