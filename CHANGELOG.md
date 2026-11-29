@@ -4,6 +4,10 @@ All notable changes to Point PHP-View are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+- Documented the release candidate's frozen public API and production error-handling guidance.
+
 ## [0.1.0-beta.1] - 2026-11-28
 
 - Clarified that attribute escaping requires quoted HTML attributes and that implicit string conversion uses the value's escape context.

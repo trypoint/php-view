@@ -181,7 +181,19 @@ Leave renderer-owned buffers intact. A deliberately closed or non-removable buff
 | `RenderException` | Template execution or stream failure. Exceptions wrapped by the renderer retain the original cause. |
 | `UnsupportedValueException` | The value could not be stringified or encoded. |
 
-Library-specific exceptions extend `ViewException`. Use production error handling to protect internal paths and application details.
+Library-specific exceptions extend `ViewException`. In production, disable display of PHP errors. Log failures on the server and return a generic error response to clients.
+
+## Public API
+
+The release candidate freezes the existing rendering, configuration and template contracts:
+
+- `View` and `ViewInterface` for rendering, shared defaults and PSR interoperability. The PSR-17 factory method is on `View`.
+- `TemplateResolver` for ordered roots, namespaces, extension selection and fresh, contained lookups.
+- `ViewValue`, `EscapeContext` and `Escaper` for fluent values, contextual encoding and explicit raw output.
+- `TemplateContext` for the template-facing helpers above and `SectionRegistry` for existing section operations.
+- `Integration\ViewMiddleware` for the optional PSR-15 request attribute and the exceptions listed above for error handling.
+
+Renderer lifecycle helpers, buffer bookkeeping and members marked `@internal` are implementation details.
 
 ## Migrating from Slim PHP-View
 
