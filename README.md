@@ -15,15 +15,15 @@ The library depends only on `psr/http-message` and `psr/http-factory`.
 
 ## Installation
 
-Install the release candidate from Packagist:
+Install from Packagist:
 
 ```bash
-composer require trypoint/php-view:0.1.0-rc.1
+composer require trypoint/php-view
 ```
 
 ## Known limitations
 
-On Windows, even minimal renders incur filesystem lookup costs for template freshness and containment. Shared-hosting compatibility has yet to be verified on a shared host.
+On Windows, even minimal renders incur filesystem lookup costs for template freshness and containment. Shared-hosting compatibility remains unverified.
 
 ## Quick start
 
@@ -189,7 +189,7 @@ Library-specific exceptions extend `ViewException`. In production, disable displ
 
 ## Public API
 
-The release candidate freezes the existing rendering, configuration and template contracts:
+The public API covers these rendering, configuration and template contracts:
 
 - `View` and `ViewInterface` for rendering, shared defaults and PSR interoperability. The PSR-17 factory method is on `View`.
 - `TemplateResolver` for ordered roots, namespaces, extension selection and fresh, contained lookups.
