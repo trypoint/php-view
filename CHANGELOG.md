@@ -4,9 +4,14 @@ All notable changes to Point PHP-View are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.0-rc.1] - 2026-11-30
 
 - Documented the release candidate's frozen public API and production error-handling guidance.
+
+### Known limitations
+
+- Windows rendering still incurs filesystem lookup costs for freshness and containment.
+- Shared-hosting compatibility has yet to be verified on a shared host.
 
 ## [0.1.0-beta.1] - 2026-11-28
 

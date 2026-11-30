@@ -15,11 +15,15 @@ The library depends only on `psr/http-message` and `psr/http-factory`.
 
 ## Installation
 
-Install the published alpha from Packagist:
+Install the release candidate from Packagist:
 
 ```bash
-composer require trypoint/php-view:0.1.0-beta.1
+composer require trypoint/php-view:0.1.0-rc.1
 ```
+
+## Known limitations
+
+On Windows, even minimal renders incur filesystem lookup costs for template freshness and containment. Shared-hosting compatibility has yet to be verified on a shared host.
 
 ## Quick start
 
