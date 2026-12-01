@@ -21,6 +21,24 @@ Install from Packagist:
 composer require trypoint/php-view
 ```
 
+## Template data and authorization
+
+> [!WARNING]
+> A `ViewValue` is an object. PHP boolean, null, comparison, numeric and iteration operators act on the wrapper. A wrapped `false` is truthy in a PHP condition. Authorize in controllers or middleware and never pass unauthorized data to a template.
+
+Use `isTruthy()` for PHP truthiness of the underlying value, `isNull()` for null and `isEmpty()` for null, an empty string or an empty array. Use `value()` for strict comparisons, arithmetic and iteration. Values taken from underlying arrays are raw and must be escaped for their output context.
+
+```php
+<?php if ($showDetails->value() === true): ?>
+    <p><?= $details->esc() ?></p>
+<?php endif; ?>
+<?php if ($items->isTruthy()): ?>
+    <?php foreach ($items->value() as $item): ?>
+        <p><?= $this->value($item['name'])->esc(\Point\View\EscapeContext::Html) ?></p>
+    <?php endforeach; ?>
+<?php endif; ?>
+```
+
 ## Known limitations
 
 On Windows, even minimal renders incur filesystem lookup costs for template freshness and containment. Shared-hosting compatibility remains unverified.
