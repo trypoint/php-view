@@ -1,3 +1,3 @@
 <header>
-    <a href="<?= $this->url('home') ?>"><?= $site->esc() ?></a>
+    <a href="<?= $this->value($this->url('home'))->attr() ?>"><?= $site->esc() ?></a>
 </header>

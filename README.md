@@ -173,6 +173,12 @@ $html = $view->renderToString('admin::dashboard', $data);
 
 The `View` constructor also accepts layout and snippet prefixes, a default escape context, and a `urlGenerator` closure. The closure takes a route name, parameter array and absolute flag for `$this->url()`. With Point, delegate to its `UrlGeneratorInterface::urlFor()` using raw route parameters. Build absolute origins from trusted application configuration.
 
+The generator URL-encodes route components. Validate complete URL schemes and destinations against your application's policy. Apply HTML attribute escaping when writing the generated URL into a quoted attribute.
+
+```php
+<a href="<?= $this->value($this->url('article', ['slug' => $slug]))->attr() ?>">Read article</a>
+```
+
 ## Escaping and security
 
 Deploy templates from directories you control. They run as PHP with application privileges. Encode untrusted data for the output location.
@@ -181,13 +187,13 @@ Deploy templates from directories you control. They run as PHP with application 
 | --- | --- |
 | HTML text | `esc()` |
 | Quoted HTML attribute | `attr()` |
-| Inline JavaScript literal | `js()` |
+| JavaScript literal inside a script element | `js()` |
 | CSS declaration value | `css()` |
 | URL component | `url()` |
 | JSON payload | `json()` |
 | Trusted, already-rendered markup | `raw()` |
 
-Quote HTML attributes that contain dynamic values, for example `title="<?= $title->attr() ?>"`. Use `esc()` with an explicit `EscapeContext` to select an output context. Restrict CSS values and complete URLs to what your application allows. `js()` hex-escapes HTML-sensitive characters in its JSON literal. `raw()` emits the underlying string without sanitizing it.
+Quote HTML attributes that contain dynamic values, for example `title="<?= $title->attr() ?>"`. Use `esc()` with an explicit `EscapeContext` to select an output context. The configured default also affects `e()` and `escape()` for plain values. An existing wrapper retains its own context. Restrict CSS values and complete URLs to what your application allows. `js()` encodes a JavaScript literal for a script element. For interactive HTML, put values in escaped `data-*` attributes and register JavaScript event listeners. Avoid inserting `js()` into HTML event-handler attributes. Pass explicitly selected fields or a DTO with a deliberate JSON representation to `js()` and `json()`. PHP otherwise serializes public object properties. Invalid UTF-8 raises an encoding exception. `raw()` emits the underlying string without sanitizing it.
 
 Relative template names are limited to 255 bytes and use letters, digits, underscore, dash, dot and slash. Absolute paths, stream wrappers, empty segments and traversal segments are rejected. Each lookup checks freshness, readability and canonical containment, including symlinks. Control write access to roots because a filesystem change between lookup and inclusion can affect the result.
 

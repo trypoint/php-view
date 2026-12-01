@@ -16,7 +16,7 @@ use Point\View\Exception\ViewException;
  *     <?php $this->layout('default'); ?>
  *     <?= $this->snippet('header') ?>
  *     <?= $this->section('sidebar') ?>
- *     <a href="<?= $this->url('home') ?>">Home</a>
+ *     <a href="<?= $this->value($this->url('home'))->attr() ?>">Home</a>
  */
 final class TemplateContext
 {
@@ -60,7 +60,7 @@ final class TemplateContext
                 default => false,
             }
         ) {
-            throw new InvalidArgumentException(sprintf('Invalid or reserved template variable name "%s".', $name));
+            throw new InvalidArgumentException(sprintf('Invalid or reserved template variable name "%s".', addcslashes((string) $name, "\0..\37\177")));
         }
     }
 
@@ -128,7 +128,7 @@ final class TemplateContext
     }
 
     /**
-     * Escape a value for HTML output without wrapping it first.
+     * Escape using the existing wrapper context or the configured default (HTML by default).
      */
     public function e(mixed $value): string
     {
@@ -206,9 +206,11 @@ final class TemplateContext
     }
 
     /**
-     * Generate a URL for a named route through the configured URL generator.
+     * Generate a URL for a named route. Escape the result for its output context.
      *
-     * @param array<string, string|int|float> $params
+     * Parameters use string keys and string, integer or float values (including wrapped values).
+     *
+     * @param array<array-key, mixed> 
      */
     public function url(string $name, array $params = [], bool $absolute = false): string
     {
@@ -222,6 +224,11 @@ final class TemplateContext
 
         $normalised = [];
         foreach ($params as $key => $value) {
+            $value = $value instanceof ViewValue ? $value->value() : $value;
+            if (!is_string($key) || (!is_string($value) && !is_int($value) && !is_float($value))) {
+                throw new InvalidArgumentException('URL parameters must have string keys and string, integer or float values.');
+            }
+
             $normalised[$key] = (string) $value;
         }
 

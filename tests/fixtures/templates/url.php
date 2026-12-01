@@ -1,1 +1,1 @@
-<a href="<?= $this->url('user', ['id' => 7]) ?>">user</a>
+<a href="<?= $this->value($this->url('user', ['id' => 7]))->attr() ?>">user</a>
