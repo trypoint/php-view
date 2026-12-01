@@ -97,7 +97,7 @@ final class EscaperTest extends TestCase
     }
     public function testCssEscapesUnicodeCodePointsAndReplacesInvalidInput(): void
     {
-        self::assertSame('\e9 \20 \219 \1f642 ', Escaper::css("é ș🙂"));
+        self::assertSame('\e9 \20 \219 \1f642 ', Escaper::css('é ș🙂'));
         self::assertSame('A\fffd \fffd Z', Escaper::css("A\xFF\0Z"));
     }
 
