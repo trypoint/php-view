@@ -11,6 +11,7 @@ use Point\View\Buffer\RenderBuffer;
 use Point\View\Exception\RenderException;
 use Point\View\Exception\ViewException;
 use Point\View\TemplateResolver;
+use Point\View\Tests\Support\Files;
 use Point\View\View;
 use Psr\Http\Message\StreamInterface;
 use RuntimeException;
@@ -219,6 +220,49 @@ final class StabilizationTest extends TestCase
             if (is_file($file)) {
                 unlink($file);
             }
+        }
+    }
+
+    public function testSnippetLookupObservesNewHigherPriorityFileDuringRender(): void
+    {
+        $root = Files::createDirectory();
+        try {
+            Files::write($root, 'first/page.php', <<<'PHP'
+                <?php
+                echo $this->snippet('label');
+                ($update->value())();
+                echo $this->snippet('label');
+                PHP);
+            Files::write($root, 'second/snippets/label.php', 'fallback');
+
+            $view = View::fromPaths($root . '/first', $root . '/second');
+            $update = static fn (): string => Files::write($root, 'first/snippets/label.php', 'preferred');
+            self::assertSame('fallbackpreferred', $view->renderToString('page', ['update' => $update]));
+        } finally {
+            Files::remove($root);
+        }
+    }
+
+    public function testSnippetReadsCurrentValueOfInheritedReferences(): void
+    {
+        $root = Files::createDirectory();
+        try {
+            Files::write($root, 'page.php', <<<'PHP'
+                <?php
+                echo $this->snippet('label');
+                ($update->value())();
+                echo $this->snippet('label');
+                PHP);
+            Files::write($root, 'snippets/label.php', '<?= $label->esc() ?>');
+
+            $label = 'before';
+            $update = static function () use (&$label): void {
+                $label = 'after';
+            };
+            $view = View::fromPaths($root);
+            self::assertSame('beforeafter', $view->renderToString('page', ['label' => &$label, 'update' => $update]));
+        } finally {
+            Files::remove($root);
         }
     }
 }
