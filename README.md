@@ -197,7 +197,7 @@ Quote HTML attributes that contain dynamic values, for example `title="<?= $titl
 
 Relative template names are limited to 255 bytes and use letters, digits, underscore, dash, dot and slash. Absolute paths, stream wrappers, empty segments and traversal segments are rejected. Each lookup checks freshness, readability and canonical containment, including symlinks. Control write access to roots because a filesystem change between lookup and inclusion can affect the result.
 
-Leave renderer-owned buffers intact. A deliberately closed or non-removable buffer can prevent recovery, and already-emitted output cannot be recalled. Report vulnerabilities privately through [SECURITY.md](SECURITY.md).
+Keep templates, snippets and callbacks used during rendering synchronous. Do not suspend a Fiber while a renderer-owned output buffer is open. PHP shares the output-buffer stack across Fibers. The renderer rejects a capture from a different Fiber while it owns a buffer. Leave renderer-owned buffers intact. Do not flush them with `ob_flush()` or close them. A non-removable buffer can prevent recovery, and already-emitted output cannot be recalled. Report vulnerabilities privately through [SECURITY.md](SECURITY.md).
 
 ## Exceptions
 

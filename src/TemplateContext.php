@@ -210,7 +210,7 @@ final class TemplateContext
      *
      * Parameters use string keys and string, integer or float values (including wrapped values).
      *
-     * @param array<array-key, mixed> 
+     * @param array<array-key, mixed> $params
      */
     public function url(string $name, array $params = [], bool $absolute = false): string
     {

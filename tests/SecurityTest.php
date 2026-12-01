@@ -173,4 +173,81 @@ final class SecurityTest extends TestCase
         (new \Point\View\SectionRegistry())->set("title\n", 'text');
     }
 
+    public function testCaptureRejectsAnotherFiberAndRecovers(): void
+    {
+        $capture = static fn (): string => \Point\View\Buffer\RenderBuffer::capture(static function (): void {
+            echo 'first';
+            \Fiber::suspend();
+            echo 'second';
+        });
+        $owner = new \Fiber($capture);
+
+        ob_start();
+        try {
+            echo 'outer';
+            $owner->start();
+            $other = new \Fiber(static function (): string {
+                return \Point\View\Buffer\RenderBuffer::capture(static function (): void {
+                    echo 'independent';
+                });
+            });
+            try {
+                $other->start();
+                self::fail('The second Fiber acquired an overlapping capture.');
+            } catch (RenderException) {
+                self::assertTrue($owner->isSuspended());
+            } finally {
+                $owner->resume();
+            }
+
+            self::assertSame('firstsecond', $owner->getReturn());
+            self::assertSame('outer', ob_get_contents());
+            self::assertSame('<h1>Next</h1>', $this->view->renderToString('hello', ['title' => 'Next']));
+        } finally {
+            ob_end_clean();
+        }
+    }
+
+    public function testFlushingRendererBufferDoesNotPublishOutput(): void
+    {
+        ob_start();
+        try {
+            try {
+                \Point\View\Buffer\RenderBuffer::capture(static function (): void {
+                    echo 'partial';
+                    ob_flush();
+                });
+                self::fail('Expected flushing an owned buffer to fail the capture.');
+            } catch (RenderException) {
+                self::assertSame('', ob_get_contents());
+            }
+        } finally {
+            ob_end_clean();
+        }
+    }
+
+    public function testExplicitHtmlContextsRemainSafeWithJavascriptAsDefault(): void
+    {
+        $view = new \Point\View\View(
+            new \Point\View\TemplateResolver([__DIR__ . '/fixtures/templates']),
+            defaultContext: \Point\View\EscapeContext::JavaScript,
+            urlGenerator: static fn (): string => '/notes?label="quoted"&size=1',
+        );
+        $output = $view->renderToString('explicit-contexts', [
+            'showDetails' => false,
+            'items' => [['name' => '<em>Nested</em>']],
+            'label' => 'A "quoted" label',
+        ]);
+
+        self::assertStringNotContainsString('Private details', $output);
+        self::assertStringContainsString('&lt;em&gt;Nested&lt;/em&gt;', $output);
+        $document = \Dom\HTMLDocument::createFromString('<!doctype html>' . $output, overrideEncoding: 'UTF-8');
+        $link = $document->querySelector('a');
+        self::assertNotNull($link);
+        self::assertSame(['href', 'title', 'data-label'], $link->getAttributeNames());
+        self::assertSame('/notes?label="quoted"&size=1', $link->getAttribute('href'));
+        self::assertSame('A "quoted" label', $link->getAttribute('title'));
+        self::assertSame('A "quoted" label', $link->getAttribute('data-label'));
+    }
+
 }

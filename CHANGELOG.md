@@ -4,6 +4,13 @@ All notable changes to Point PHP-View are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+- Document how to use wrapped values in conditions, escape nested data, and select the correct output context.
+- Normalize supported URL parameters before generation and escape generated URLs in template examples.
+- Escape Unicode values in CSS and reject control characters in template identifiers.
+- Reject overlapping captures from different Fibers and suppress explicit flushes of renderer-owned buffers.
+
 ## [0.1.0] - 2026-11-30
 
 First stable release. The runtime, dependencies and frozen public API match v0.1.0-rc.1.
