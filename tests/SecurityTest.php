@@ -144,4 +144,33 @@ final class SecurityTest extends TestCase
         self::assertStringContainsString('&lt;?php', $output);
         self::assertStringNotContainsString('<?php', $output);
     }
+    public function testTemplateNamesRejectTrailingLineBreaks(): void
+    {
+        $this->expectException(InvalidTemplateNameException::class);
+        $this->view->renderToString("hello\n");
+    }
+
+    public function testInvalidTemplateNameIsSafeToLog(): void
+    {
+        try {
+            $this->view->renderToString("home\r\nnext");
+            self::fail('Expected an invalid template name.');
+        } catch (InvalidTemplateNameException $exception) {
+            self::assertSame("home\r\nnext", $exception->template());
+            self::assertDoesNotMatchRegularExpression('/[\x00-\x1f\x7f]/', $exception->getMessage());
+        }
+    }
+
+    public function testNamespaceNamesRejectTrailingLineBreaks(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        new \Point\View\TemplateResolver([], ["admin\n" => __DIR__ . '/fixtures/templates']);
+    }
+
+    public function testSectionNamesRejectTrailingLineBreaks(): void
+    {
+        $this->expectException(\Point\View\Exception\ViewException::class);
+        (new \Point\View\SectionRegistry())->set("title\n", 'text');
+    }
+
 }

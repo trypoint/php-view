@@ -16,7 +16,7 @@ final class InvalidTemplateNameException extends ViewException
         private readonly string $template,
         private readonly string $reason,
     ) {
-        parent::__construct(sprintf('Invalid template name "%s": %s.', $template, $reason));
+        parent::__construct(sprintf('Invalid template name "%s": %s.', addcslashes($template, "\0..\37\177"), addcslashes($reason, "\0..\37\177")));
     }
 
     public function template(): string
