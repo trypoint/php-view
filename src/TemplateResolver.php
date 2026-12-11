@@ -277,7 +277,7 @@ final class TemplateResolver
 
     private static function normalise(string $path): string
     {
-        $normalised = str_replace('\\', '/', $path);
+        $normalised = DIRECTORY_SEPARATOR === '\\' ? str_replace('\\', '/', $path) : $path;
         $trimmed = rtrim($normalised, '/');
 
         if ($trimmed === '') {
