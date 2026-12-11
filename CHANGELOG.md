@@ -6,10 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-11
+
+- Preserve literal backslashes in canonical Unix template paths so distinct directories stay distinct during containment checks.
 - Document how to use wrapped values in conditions, escape nested data, and select the correct output context.
 - Normalize supported URL parameters before generation and escape generated URLs in template examples.
 - Escape Unicode values in CSS and reject control characters in template identifiers.
 - Reject overlapping captures from different Fibers and suppress explicit flushes of renderer-owned buffers.
+- Disable checkout credential persistence in CI.
 
 ## [0.1.0] - 2026-11-30
 
