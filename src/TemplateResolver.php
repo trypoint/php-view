@@ -24,7 +24,7 @@ use Point\View\Exception\ViewException;
  */
 final class TemplateResolver
 {
-    private const NAME_PATTERN = '#^[A-Za-z0-9_][A-Za-z0-9_./-]*$#';
+    private const NAME_PATTERN = '#^[A-Za-z0-9_][A-Za-z0-9_./-]*$#D';
 
     private const MAX_NAME_LENGTH = 255;
 
@@ -239,10 +239,10 @@ final class TemplateResolver
 
     private static function assertValidNamespace(string $namespace): void
     {
-        if (preg_match('#^[A-Za-z_][A-Za-z0-9_-]*$#', $namespace) !== 1) {
+        if (preg_match('#^[A-Za-z_][A-Za-z0-9_-]*$#D', $namespace) !== 1) {
             throw new InvalidArgumentException(sprintf(
                 'Invalid template namespace "%s": use letters, digits, underscore and dash, starting with a letter or underscore.',
-                $namespace,
+                addcslashes($namespace, "\0..\37\177"),
             ));
         }
     }
@@ -277,7 +277,7 @@ final class TemplateResolver
 
     private static function normalise(string $path): string
     {
-        $normalised = str_replace('\\', '/', $path);
+        $normalised = DIRECTORY_SEPARATOR === '\\' ? str_replace('\\', '/', $path) : $path;
         $trimmed = rtrim($normalised, '/');
 
         if ($trimmed === '') {

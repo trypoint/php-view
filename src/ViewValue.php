@@ -91,7 +91,7 @@ final readonly class ViewValue implements Stringable
     }
 
     /**
-     * Encode the value as an inline JavaScript literal.
+     * Encode the value as a JavaScript literal for a script element.
      */
     public function js(): string
     {
@@ -118,7 +118,7 @@ final readonly class ViewValue implements Stringable
      * Encode the value as JSON without HTML escaping.
      *
      * Use this for machine-readable payloads; use {@see self::js()} for values
-     * embedded in an HTML document.
+     * embedded as literals in a script element.
      */
     public function json(int $flags = 0): string
     {

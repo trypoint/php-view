@@ -190,6 +190,27 @@ final class TemplateResolverTest extends TestCase
         self::assertStringEndsWith('/admin/dashboard.php', $resolver->resolve('admin::dashboard'));
     }
 
+    public function testUnixRootPreservesLiteralBackslashes(): void
+    {
+        if (DIRECTORY_SEPARATOR !== '/') {
+            self::markTestSkipped('This filesystem case requires a Unix path separator.');
+        }
+
+        $parent = Files::createDirectory();
+        $root = $parent . '/templates\\local';
+
+        try {
+            self::assertTrue(mkdir($root));
+            Files::write($root, 'home.php', 'home');
+
+            $resolver = new TemplateResolver([$root]);
+
+            self::assertSame(realpath($root . '/home.php'), $resolver->resolve('home'));
+        } finally {
+            Files::remove($parent);
+        }
+    }
+
     public function testSymlinksEscapingTheRootAreRejected(): void
     {
         $outside = Files::createDirectory();

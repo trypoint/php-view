@@ -95,10 +95,10 @@ final class SectionRegistry
 
     private static function assertName(string $name): void
     {
-        if (preg_match('#^[A-Za-z_][A-Za-z0-9_.-]*$#', $name) !== 1) {
+        if (preg_match('#^[A-Za-z_][A-Za-z0-9_.-]*$#D', $name) !== 1) {
             throw new ViewException(sprintf(
                 'Invalid section name "%s": use letters, digits, underscore, dot and dash, starting with a letter or underscore.',
-                $name,
+                addcslashes($name, "\0..\37\177"),
             ));
         }
     }

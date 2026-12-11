@@ -54,20 +54,25 @@ final class Escaper
      */
     public static function css(string $value): string
     {
+        if (!mb_check_encoding($value, self::ENCODING)) {
+            $value = htmlspecialchars_decode(self::html($value), self::HTML_FLAGS);
+        }
+
         $escaped = preg_replace_callback(
-            '/[^a-zA-Z0-9_-]/',
-            static fn (array $match): string => '\\' . dechex((int) ord($match[0])) . ' ',
+            '/[^a-zA-Z0-9_-]/u',
+            static fn (array $match): string => '\\' . dechex($match[0] === "\0" ? 0xFFFD : (int) mb_ord($match[0], self::ENCODING)) . ' ',
             $value,
         );
 
-        return $escaped ?? '';
+        return $escaped ?? throw new UnsupportedValueException('CSS escaping failed.');
     }
 
     /**
-     * Encode a value as a safe inline JavaScript literal.
+     * Encode a JavaScript literal for a script element.
      *
      * The value is JSON encoded, which makes it valid JavaScript and escapes
      * the characters that could otherwise terminate the surrounding script.
+     * Use attribute escaping for HTML attributes.
      */
     public static function javascript(mixed $value): string
     {

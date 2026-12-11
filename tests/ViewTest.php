@@ -168,6 +168,38 @@ final class ViewTest extends TestCase
         $this->view->render($response, 'hello', ['title' => 'x']);
     }
 
+    public function testUrlGeneratorReceivesUnescapedViewValues(): void
+    {
+        $view = new View(
+            new TemplateResolver([__DIR__ . '/fixtures/templates']),
+            urlGenerator: static function (string $name, array $params, bool $absolute): string {
+                self::assertSame(['id' => 'A&B'], $params);
+
+                return '/user?id=A%26B&mode=full';
+            },
+        );
+
+        self::assertSame(
+            '<a href="/user?id=A%26B&amp;mode=full">user</a>',
+            rtrim($view->renderToString('url-value', ['id' => 'A&B'])),
+        );
+    }
+
+    public function testUrlGeneratorRejectsUnsupportedViewValues(): void
+    {
+        $view = new View(
+            new TemplateResolver([__DIR__ . '/fixtures/templates']),
+            urlGenerator: static fn (): string => throw new \LogicException('The generator must not be called.'),
+        );
+
+        try {
+            $view->renderToString('url-value', ['id' => true]);
+            self::fail('Expected rendering to reject the boolean route parameter.');
+        } catch (\Point\View\Exception\RenderException $exception) {
+            self::assertInstanceOf(\InvalidArgumentException::class, $exception->getPrevious());
+        }
+    }
+
     public function testUrlHelperUsesTheConfiguredGenerator(): void
     {
         $view = new View(

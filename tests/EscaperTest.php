@@ -95,4 +95,10 @@ final class EscaperTest extends TestCase
     {
         self::assertSame('&lt;i&gt;', Escaper::escape('<i>'));
     }
+    public function testCssEscapesUnicodeCodePointsAndReplacesInvalidInput(): void
+    {
+        self::assertSame('\e9 \20 \219 \1f642 ', Escaper::css('é ș🙂'));
+        self::assertSame('A\fffd \fffd Z', Escaper::css("A\xFF\0Z"));
+    }
+
 }
